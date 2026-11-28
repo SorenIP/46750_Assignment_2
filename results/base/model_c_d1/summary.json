@@ -1,0 +1,244 @@
+{
+  "community_id": "EC_base",
+  "day": "d1",
+  "status": "OPTIMAL",
+  "welfare_DKK": -372.1624344736843,
+  "energy_cost_DKK": 154.29526368421045,
+  "tariff_cost_DKK": 24.70488657894737,
+  "penalty_cost_DKK": 0.0,
+  "disutility_cost_DKK": 47.39499999999997,
+  "pv_cost_DKK": 145.7672842105263,
+  "community_bill_DKK": 179.00015026315782,
+  "total_member_settlement_DKK": 342.7664452631579,
+  "manager_budget_balance_DKK": 163.76629500000007,
+  "hourly": {
+    "community_import_kW": [
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      8.640000000000002,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      2.4210526315789482,
+      9.39
+    ],
+    "community_export_kW": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      5.280000000000005,
+      12.0,
+      4.6675500000000065,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "cap_exceedance_kW": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "capacity_limit_kW": [
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39,
+      9.39
+    ],
+    "internal_price_DKK_per_kWh": [
+      1.4100000000000001,
+      1.4100000000000001,
+      1.4100000000000001,
+      1.4099999999999997,
+      1.4099999999999997,
+      1.41,
+      1.41,
+      1.41,
+      1.91,
+      3.41,
+      3.41,
+      5.41,
+      3.41,
+      3.41,
+      2.41,
+      1.8952500000000003,
+      1.8952500000000003,
+      1.625,
+      2.0,
+      2.4,
+      2.1,
+      1.8952500000000003,
+      1.525,
+      1.4100000000000001
+    ]
+  },
+  "members": {
+    "C1": {
+      "disutility_DKK": 3.53,
+      "pv_cost_DKK": 0.0,
+      "settlement_DKK": 36.729749999999996,
+      "surplus_after_settlement_DKK": -40.25975
+    },
+    "C1_PV": {
+      "disutility_DKK": 3.53,
+      "pv_cost_DKK": 18.7812,
+      "settlement_DKK": -0.684495000000005,
+      "surplus_after_settlement_DKK": -21.626704999999994
+    },
+    "C1_B": {
+      "disutility_DKK": 3.4349999999999987,
+      "pv_cost_DKK": 0.0,
+      "settlement_DKK": 31.421286184210526,
+      "surplus_after_settlement_DKK": -34.856286184210525
+    },
+    "C1_PVB": {
+      "disutility_DKK": 3.5299999999999994,
+      "pv_cost_DKK": 18.189000000000004,
+      "settlement_DKK": -5.495758815789477,
+      "surplus_after_settlement_DKK": -16.223241184210522
+    },
+    "C2": {
+      "disutility_DKK": 6.0,
+      "pv_cost_DKK": 0.0,
+      "settlement_DKK": 37.26515,
+      "surplus_after_settlement_DKK": -43.26515
+    },
+    "C2_PV": {
+      "disutility_DKK": 5.390000000000001,
+      "pv_cost_DKK": 18.189000000000004,
+      "settlement_DKK": 1.053104999999996,
+      "surplus_after_settlement_DKK": -24.632105
+    },
+    "C2_B": {
+      "disutility_DKK": 5.0,
+      "pv_cost_DKK": 0.0,
+      "settlement_DKK": 32.86168618421052,
+      "surplus_after_settlement_DKK": -37.86168618421052
+    },
+    "C2_PVB": {
+      "disutility_DKK": 5.8199999999999985,
+      "pv_cost_DKK": 18.189000000000004,
+      "settlement_DKK": -4.780358815789473,
+      "surplus_after_settlement_DKK": -19.228641184210527
+    },
+    "C3": {
+      "disutility_DKK": 2.3199999999999923,
+      "pv_cost_DKK": 0.0,
+      "settlement_DKK": 45.945150000000005,
+      "surplus_after_settlement_DKK": -48.26515
+    },
+    "C3_PV": {
+      "disutility_DKK": 2.0,
+      "pv_cost_DKK": 18.1044,
+      "settlement_DKK": 9.527704999999997,
+      "surplus_after_settlement_DKK": -29.632104999999996
+    },
+    "C3_B": {
+      "disutility_DKK": 3.9999999999999964,
+      "pv_cost_DKK": 0.0,
+      "settlement_DKK": 38.86168618421052,
+      "surplus_after_settlement_DKK": -42.86168618421051
+    },
+    "C3_PVB": {
+      "disutility_DKK": 2.0,
+      "pv_cost_DKK": 17.3007,
+      "settlement_DKK": 4.927941184210527,
+      "surplus_after_settlement_DKK": -24.228641184210527
+    },
+    "C4": {
+      "disutility_DKK": 0.0,
+      "pv_cost_DKK": 0.0,
+      "settlement_DKK": 50.26515,
+      "surplus_after_settlement_DKK": -50.26515
+    },
+    "C4_PV": {
+      "disutility_DKK": 0.0,
+      "pv_cost_DKK": 18.859121052631576,
+      "settlement_DKK": 12.772983947368417,
+      "surplus_after_settlement_DKK": -31.632104999999992
+    },
+    "C4_B": {
+      "disutility_DKK": 0.29684210526320687,
+      "pv_cost_DKK": 0.0,
+      "settlement_DKK": 44.564844078947324,
+      "surplus_after_settlement_DKK": -44.861686184210534
+    },
+    "C4_PVB": {
+      "disutility_DKK": 0.5431578947367661,
+      "pv_cost_DKK": 18.154863157894695,
+      "settlement_DKK": 7.530620131579061,
+      "surplus_after_settlement_DKK": -26.228641184210524
+    }
+  }
+}

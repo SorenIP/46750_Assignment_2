@@ -1,0 +1,5 @@
+variant,status,community_cost_DKK,community_benefit_vs_R_DKK,community_cost_difference_vs_C_DKK,daily_import_kWh,peak_import_kW,hours_above_cap,exceedance_kWh,shifted_kWh,manager_meter_cost_DKK,member_payments_collected_DKK,budget_balance_residual_DKK,total_IR_shortfall_DKK,members_better_off_vs_R,members_worse_off_vs_R
+cap_only,optimal,372.1624344736847,26.07925970914073,3.410605131648481e-13,180.08105263157896,9.39,0.0,0.0,55.629999999999995,179.00015026315802,345.2389567867068,166.2388065235488,0.0,3.0,13.0
+budget_balance,pending,,,,,,,,,,,,,,
+budget_balance_ir,pending,,,,,,,,,,,,,,
+budget_balance_relaxed_ir,pending,,,,,,,,,,,,,,
