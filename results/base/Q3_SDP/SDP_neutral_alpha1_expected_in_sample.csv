@@ -1,0 +1,2 @@
+scenario,probability,community_cost_DKK,budget_DKK,exceedance_kWh,hours_above_cap,IR_violations,IR_shortfall_total_DKK,IR_shortfall_max_DKK
+expected,1.0,364.79361908311466,-1.2547407557406132e-11,15.242590031527191,5,0,1.9539925233402755e-13,1.8474111129762605e-13

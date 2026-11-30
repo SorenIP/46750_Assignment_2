@@ -1,0 +1,30 @@
+exp,label,set,model,result,status,solve_s,mip_gap,wall_s,warm_start
+E1,N=2,IS_N2,SDP_neutral_IS_N2,solved,2.0,10.745018005371094,0.0,19.81809377670288,
+E1,N=3,IS_N3,SDP_neutral_IS_N3,solved,2.0,19.47833800315857,0.0,29.906404972076416,
+E1,N=10,IS_N10,SDP_neutral_IS_N10,solved,2.0,1952.7524859905243,0.0,1966.457452058792,
+E1,N=10 (cv),IS_N10_cv,SDP_neutral_IS_N10_cv,solved,2.0,2825.2606699466705,1.054127499909024e-06,2839.9501349925995,
+E2,eps=0.2,IS_N5,SDP_E_chance_penalty_only_eps0p2_IS_N5,already_done,,,,,
+E2,eps=0.4,IS_N5,SDP_E_chance_penalty_only_eps0p4_IS_N5,already_done,,,,,
+E2,eps=0.0,IS_N10,SDP_E_chance_penalty_only_eps0_IS_N10,already_done,,,,,
+E2,eps=0.1,IS_N10,SDP_E_chance_penalty_only_eps0p1_IS_N10,already_done,,,,,
+E2,eps=0.2,IS_N10,SDP_E_chance_penalty_only_eps0p2_IS_N10,already_done,,,,,
+E2,eps=0.3,IS_N10,SDP_E_chance_penalty_only_eps0p3_IS_N10,no_solution,9.0,3600.200015068054,,3606.255914926529,SDP_E_chance_penalty_only_eps0p2_IS_N10
+E2,eps=0.5,IS_N10,SDP_E_chance_penalty_only_eps0p5_IS_N10,no_solution,11.0,227.56491208076477,,237.49261689186096,SDP_E_chance_penalty_only_eps0p2_IS_N10
+E3,gamma=0.5,IS_N10,SDP_CVaR_g0p5_a0p8_expected_penalty_only_IS_N10,solved,2.0,2515.1928000450134,1.4789441620114776e-06,2540.313290119171,SDP_neutral_IS_N10
+E3,gamma=1.0,IS_N10,SDP_CVaR_g1_a0p8_expected_penalty_only_IS_N10,solved,2.0,1629.0495948791504,0.0,1654.3400650024414,SDP_CVaR_g0p5_a0p8_expected_penalty_only_IS_N10
+E4,baseline alpha=1,expected,SDP_neutral_alpha1_expected,solved,2.0,5.327934980392456,0.0,37.17715620994568,none
+E4,neutral alpha=1,IS_N5,SDP_neutral_alpha1_IS_N5,solved,2.0,119.49691891670227,5.449974883488929e-06,138.475417137146,none
+E4,chance eps=0 alpha=1,IS_N5,SDP_E_chance_penalty_only_eps0_alpha1_IS_N5,solved,2.0,65.09411406517029,5.448808025617981e-06,83.21588778495789,none
+E4,CVaR g=0.5 alpha=1,IS_N5,SDP_CVaR_g0p5_a0p8_expected_penalty_only_alpha1_IS_N5,solved,2.0,91.1196448802948,0.0,108.96785688400269,none
+E4,baseline alpha=3,expected,SDP_neutral_alpha3_expected,solved,2.0,4.58331298828125,0.0,35.98480987548828,none
+E4,neutral alpha=3,IS_N5,SDP_neutral_alpha3_IS_N5,solved,2.0,172.34670305252075,5.74879465993684e-05,191.2852430343628,none
+E4,chance eps=0 alpha=3,IS_N5,SDP_E_chance_penalty_only_eps0_alpha3_IS_N5,solved,2.0,125.85916304588318,1.2866486065160673e-06,143.94037413597107,none
+E4,CVaR g=0.5 alpha=3,IS_N5,SDP_CVaR_g0p5_a0p8_expected_penalty_only_alpha3_IS_N5,solved,2.0,183.48642086982727,0.0,201.576162815094,none
+E4,baseline alpha=10,expected,SDP_neutral_expected,already_done,,,,,
+E4,neutral alpha=10,IS_N5,SDP_neutral_IS_N5,already_done,,,,,
+E4,chance eps=0 alpha=10,IS_N5,SDP_E_chance_penalty_only_eps0_IS_N5,already_done,,,,,
+E4,CVaR g=0.5 alpha=10,IS_N5,SDP_CVaR_g0p5_a0p8_expected_penalty_only_IS_N5,solved,2.0,80.21187114715576,8.659611383199018e-06,98.263906955719,none
+E4,baseline alpha=30,expected,SDP_neutral_alpha30_expected,solved,2.0,5.8103179931640625,0.0,37.015254974365234,none
+E4,neutral alpha=30,IS_N5,SDP_neutral_alpha30_IS_N5,solved,2.0,93.60776209831238,6.13031353274094e-05,112.6107907295227,none
+E4,chance eps=0 alpha=30,IS_N5,SDP_E_chance_penalty_only_eps0_alpha30_IS_N5,solved,2.0,127.91157698631287,0.0,145.88384199142456,none
+E4,CVaR g=0.5 alpha=30,IS_N5,SDP_CVaR_g0p5_a0p8_expected_penalty_only_alpha30_IS_N5,solved,2.0,81.11111211776733,0.0,99.18812417984009,none

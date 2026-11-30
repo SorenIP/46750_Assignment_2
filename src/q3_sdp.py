@@ -11,6 +11,7 @@ Examples:
   python -m src.q3_sdp --set IS_N10 --requirements chance --epsilon 0.1
   python -m src.q3_sdp --set IS_N5 --requirements every_scenario --cap-mode every_scenario
   python -m src.q3_sdp --set IS_N5 --regularize-prices
+  python -m src.q3_sdp --set IS_N10 --warm-start SDP_neutral_IS_N5   # start from the nested N = 5 solution
 """
 
 from __future__ import annotations
@@ -185,17 +186,57 @@ def _c_dual_price_reference(x: dict[str, dict[int, gp.Var]]) -> dict[str, dict[i
     }
 
 
-def run_sdp(set_name: str = "expected", time_limit: float = 1800.0, gap: float = 1e-4,
-            oos_set: str | None = "OOS_N100", tag: str | None = None,
-            objective: str = "E", gamma: float = 0.5, cvar_alpha: float = 0.95,
-            requirements: str = "expected", cap_mode: str = "penalty_only",
-            epsilon: float = 0.1, regularize_prices: bool = False,
-            regularization_tolerance: float = 1e-3) -> dict:
-    if not np.isfinite(regularization_tolerance) or regularization_tolerance < 0.0:
-        raise ValueError("regularization_tolerance must be finite and nonnegative")
-    OUT.mkdir(parents=True, exist_ok=True)
-    com = load_community("base", day="d1")
-    scenarios = None if set_name == "expected" else load_scenarios(set_name)
+SOL_DIR = OUT / "solutions"
+
+
+def _apply_warm_start(m: gp.Model, x: dict[str, dict[int, gp.Var]], source: str) -> dict:
+    """Give Gurobi a MIP start from an earlier run, e.g. source = 'SDP_neutral_IS_N5' for an IS_N10 solve.
+
+    Preferred: the full stage-1 solution saved by that run (solutions/<source>.sol). Variables are matched by
+    name, and scenario k has the same names in every set, so a nested set (IS_N5 inside IS_N10) gets the prices
+    and the complete solution of its first scenarios; Gurobi completes the rest. Fallback: <source>_prices.csv
+    (prices only). A start that violates a constraint of the new model (e.g. expected budget balance over the
+    larger set) is rejected by Gurobi and the solve simply proceeds without it.
+    """
+    m.update()
+    sol, prices = SOL_DIR / f"{source}.sol", OUT / f"{source}_prices.csv"
+    if sol.exists():
+        by_name = {v.VarName: v for v in m.getVars()}
+        n_set = 0
+        for line in sol.read_text().splitlines():
+            parts = line.split()
+            if len(parts) != 2 or line.startswith("#"):
+                continue
+            v = by_name.get(parts[0])
+            if v is not None:
+                v.Start = float(parts[1])
+                n_set += 1
+        kind = "solution"
+    elif prices.exists():
+        frame = pd.read_csv(prices, index_col="hour")
+        missing = set(x) - set(frame.columns)
+        if missing:
+            raise ValueError(f"{prices} has no prices for members {sorted(missing)}")
+        for cid, xs in x.items():
+            for t, v in xs.items():
+                v.Start = float(frame.loc[t, cid])
+        n_set = sum(len(xs) for xs in x.values())
+        kind = "prices"
+    else:
+        raise FileNotFoundError(f"no warm start for '{source}': neither {sol} nor {prices} exists")
+    print(f"warm start from {source} ({kind}): {n_set} of {m.NumVars} variables given a start value")
+    return {"warm_start": source, "warm_start_kind": kind, "warm_start_vars_set": n_set}
+
+
+def base_penalty() -> float:
+    return float(load_community("base", day="d1").contract.penalty_DKK_per_kWh)
+
+
+def run_name(set_name: str = "expected", objective: str = "E", gamma: float = 0.5, cvar_alpha: float = 0.95,
+             requirements: str = "expected", cap_mode: str = "penalty_only", epsilon: float = 0.1,
+             regularize_prices: bool = False, penalty: float | None = None, tag: str | None = None) -> str:
+    """File/summary name of a run, e.g. SDP_E_chance_penalty_only_eps0p2_alpha3_IS_N5.
+    penalty = None (or the contract's value) is the base case and adds no suffix, so old names are unchanged."""
     if tag is None:
         if objective == "E" and requirements == "expected" and cap_mode == "penalty_only":
             tag = "neutral"
@@ -207,10 +248,36 @@ def run_sdp(set_name: str = "expected", time_limit: float = 1800.0, gap: float =
             if requirements == "chance" or cap_mode == "chance":
                 parts.append(f"eps{_number_tag(epsilon)}")
             tag = "_".join(parts)
-    name = f"SDP_{tag}{'_regCdual' if regularize_prices else ''}_{set_name}"
+    alpha_part = "" if penalty is None or np.isclose(penalty, base_penalty()) else f"_alpha{_number_tag(penalty)}"
+    return f"SDP_{tag}{'_regCdual' if regularize_prices else ''}{alpha_part}_{set_name}"
+
+
+def run_sdp(set_name: str = "expected", time_limit: float = 1800.0, gap: float = 1e-4,
+            oos_set: str | None = "OOS_N100", tag: str | None = None,
+            objective: str = "E", gamma: float = 0.5, cvar_alpha: float = 0.95,
+            requirements: str = "expected", cap_mode: str = "penalty_only",
+            epsilon: float = 0.1, regularize_prices: bool = False,
+            regularization_tolerance: float = 1e-3, warm_start: str | None = None,
+            penalty: float | None = None) -> dict:
+    """penalty: alpha^DSO in DKK/kWh for a contract variation (None = the contract file's value). It changes the
+    community cost, the C lower bound and the individual-contract benchmark I, so the R/I costs are cached under
+    a set name with an _alpha suffix."""
+    if not np.isfinite(regularization_tolerance) or regularization_tolerance < 0.0:
+        raise ValueError("regularization_tolerance must be finite and nonnegative")
+    OUT.mkdir(parents=True, exist_ok=True)
+    com = load_community("base", day="d1")
+    cache_suffix = ""
+    if penalty is not None and not np.isclose(penalty, com.contract.penalty_DKK_per_kWh):
+        if penalty < 0.0:
+            raise ValueError("penalty must be nonnegative")
+        com = dataclasses.replace(com, contract=dataclasses.replace(com.contract, penalty_DKK_per_kWh=float(penalty)))
+        cache_suffix = f"_alpha{_number_tag(penalty)}"
+    scenarios = None if set_name == "expected" else load_scenarios(set_name)
+    name = run_name(set_name, objective, gamma, cvar_alpha, requirements, cap_mode, epsilon,
+                    regularize_prices, penalty, tag)
 
     t0 = time.time()
-    sdp = build_sdp(com, scenarios, None if scenarios is None else set_name,
+    sdp = build_sdp(com, scenarios, None if scenarios is None else set_name + cache_suffix,
                     objective=objective, gamma=gamma, cvar_alpha=cvar_alpha,
                     requirements=requirements, cap_mode=cap_mode, epsilon=epsilon)
     m, x = sdp["model"], sdp["x"]
@@ -219,11 +286,16 @@ def run_sdp(set_name: str = "expected", time_limit: float = 1800.0, gap: float =
     ref: dict[str, dict[int, float]] = _c_dual_price_reference(x) if regularize_prices else {}
     build_s = time.time() - t0
     m.Params.MIPGap, m.Params.TimeLimit, m.Params.DualReductions = gap, time_limit, 0
+    start_info = (_apply_warm_start(m, x, warm_start) if warm_start
+                  else {"warm_start": "none", "warm_start_kind": "none", "warm_start_vars_set": 0})
     m.optimize()
 
     stage1_runtime = float(m.Runtime)
     stage1_status = m.Status
     stage1_gap = float(m.MIPGap) if m.SolCount else np.nan
+    if m.SolCount:                       # full stage-1 solution, reusable as a warm start for a larger nested set
+        SOL_DIR.mkdir(parents=True, exist_ok=True)
+        m.write(str(SOL_DIR / f"{name}.sol"))
     row = {"model": name, "set": set_name, "objective": objective, "gamma": gamma,
            "cvar_alpha": cvar_alpha, "requirements": requirements, "cap_mode": cap_mode,
            "epsilon": epsilon, "price_regularized": False, "price_reference": "C_dual" if regularize_prices else "none",
@@ -234,7 +306,8 @@ def run_sdp(set_name: str = "expected", time_limit: float = 1800.0, gap: float =
            "solve_s": stage1_runtime, "n_scenarios": len(sdp["scen"]), "status": stage1_status,
            "build_s": build_s, "n_vars": m.NumVars, "n_sos": m.NumSOS,
            "stage1_mip_gap": stage1_gap, "regularization_mip_gap": np.nan,
-           "lower_bound_C_DKK": lb}
+           "lower_bound_C_DKK": lb, "penalty_DKK_per_kWh": float(com.contract.penalty_DKK_per_kWh),
+           "time_limit_s": time_limit, **start_info}
     if m.SolCount == 0:
         print(f"{name}: no solution (status {m.Status})")
         return row
@@ -314,7 +387,7 @@ def run_sdp(set_name: str = "expected", time_limit: float = 1800.0, gap: float =
               f"(regularization status {status}{gap_text})")
 
     if oos_set:                                                   # out-of-sample test with the same tester as M^D
-        df, mem = evaluate_prices(com, prices, load_scenarios(oos_set), oos_set)
+        df, mem = evaluate_prices(com, prices, load_scenarios(oos_set), oos_set + cache_suffix)
         df.to_csv(OUT / f"{name}_on_{oos_set}.csv")
         mem.to_csv(OUT / f"{name}_on_{oos_set}_members.csv", index=False)
         row.update({f"oos_{k}": v for k, v in summarize(df).items()})
@@ -328,7 +401,26 @@ def run_sdp(set_name: str = "expected", time_limit: float = 1800.0, gap: float =
     return row
 
 
+def refresh_oos_summary(oos_set: str = "OOS_N100") -> pd.DataFrame:
+    """Recompute the oos_* columns of SDP_summary.csv from the saved <model>_on_<oos_set>.csv files.
+
+    No model is re-solved: only summarize() is re-applied, e.g. after a new metric was added to it."""
+    path = OUT / "SDP_summary.csv"
+    table = pd.read_csv(path)
+    for i, name in table["model"].items():
+        f = OUT / f"{name}_on_{oos_set}.csv"
+        if f.exists():
+            for k, v in summarize(pd.read_csv(f, index_col="scenario")).items():
+                table.loc[i, f"oos_{k}"] = v
+    table.to_csv(path, index=False)
+    return table
+
+
 if __name__ == "__main__":
+    import sys
+    if "--refresh-summary" in sys.argv:
+        refresh_oos_summary()
+        sys.exit(0)
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--set", default="expected", help="expected (validation, N = 1) | IS_N5 | IS_N10 | IS_N10_cv")
     ap.add_argument("--time", type=float, default=1800.0, help="time limit in seconds")
@@ -345,9 +437,14 @@ if __name__ == "__main__":
                     help="after optimizing cost, choose the closest prices to saved C dual prices")
     ap.add_argument("--regularization-tolerance", type=float, default=1e-3,
                     help="relative allowed increase in stage-1 objective (default 0.001)")
+    ap.add_argument("--warm-start", default=None, metavar="RUN",
+                    help="MIP start from an earlier run, e.g. SDP_neutral_IS_N5 (its saved .sol, else its prices)")
+    ap.add_argument("--penalty", type=float, default=None,
+                    help="contract penalty alpha^DSO in DKK/kWh (default: the contract file's value)")
     a = ap.parse_args()
     run_sdp(a.set, a.time, oos_set=None if a.no_oos else "OOS_N100",
             objective=a.objective, gamma=a.gamma, cvar_alpha=a.cvar_alpha,
             requirements=a.requirements, cap_mode=a.cap_mode, epsilon=a.epsilon,
             regularize_prices=a.regularize_prices,
-            regularization_tolerance=a.regularization_tolerance)
+            regularization_tolerance=a.regularization_tolerance, warm_start=a.warm_start,
+            penalty=a.penalty)

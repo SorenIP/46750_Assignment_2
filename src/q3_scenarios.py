@@ -71,6 +71,20 @@ def save(name, scen, seed, n, ids):
     json.dump({"name": name, "seed": seed, "n": n, "scenarios": ser}, open(OUT / f"{name}.json", "w"), indent=1)
     pd.DataFrame([[s["theta"]["profile"][c] for c in ids] for s in scen], columns=ids).to_csv(OUT / f"{name}_theta.csv")
 
+def save_nested(name: str, n: int, source: str = "IS_N10") -> Path:
+    """Save the first n scenarios of a saved set as a new set with equal probabilities 1/n.
+
+    Used for the N study: IS_N2, IS_N3 (and IS_N5, which equals the first 5 of IS_N10) are then nested in IS_N10."""
+    src = json.load(open(OUT / f"{source}.json"))
+    if n > len(src["scenarios"]):
+        raise ValueError(f"{source} has only {len(src['scenarios'])} scenarios")
+    scen = [dict(s, probability=1.0 / n) for s in src["scenarios"][:n]]
+    path = OUT / f"{name}.json"
+    json.dump({"name": name, "seed": src["seed"], "n": n, "nested_in": source, "scenarios": scen},
+              open(path, "w"), indent=1)
+    return path
+
+
 def main() -> pd.DataFrame:
     """Draw, check and save all scenario sets; returns the check table (one row per set)."""
     OUT.mkdir(parents=True, exist_ok=True)
