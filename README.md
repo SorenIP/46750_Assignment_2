@@ -71,3 +71,18 @@ python -m src.q3_plot_sdp
 
 The plotter writes one in-sample figure per training scenario set and an out-of-sample figure for each available
 training/OOS pair under `results/base/Q3_SDP/`. Runs without an OOS results file still appear in the in-sample figures.
+
+### E5: uncertainty level (spread of theta)
+
+The recommendation is conditional on how predictable the members are. `src/q3_spread.py` scales the theta bounds
+around 1 by s = 0.5 ([0.9, 1.1]) and s = 2 ([0.6, 1.4]); s = 1 is the base study ([0.8, 1.2]). Sets are built from
+the base draws as theta_s = 1 + s (theta - 1) (common random numbers). Every model is tested on the OOS set of its
+own spread. The deterministic baseline is only re-evaluated (its prices do not depend on s).
+
+```bash
+python -m src.q3_spread --sets          # IS_N5_s0p5, OOS_N100_s0p5, IS_N5_s2, OOS_N100_s2 (+ checks)
+python -m src.q3_spread --dry-run       # list runs
+python -m src.q3_spread                 # SDP^E and SDP^CC eps=0 at s = 0.5, 2 (<= 4 x 30 min)
+python -m src.q3_spread --with-every    # also every-scenario requirements (<= 2 x 30 min more)
+python -m src.q3_spread --table         # results/base/Q3_SDP/sweep/q3_spread_study.csv
+```
