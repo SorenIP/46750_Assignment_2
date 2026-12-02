@@ -259,6 +259,11 @@ def summarize(df: pd.DataFrame) -> dict:
             "P_budget_deficit": float((df["budget_DKK"] < -1e-6).mean()),
             "IR_violations_mean": df["IR_violations"].mean(),
             "P_any_IR_violation": float((df["IR_violations"] > 0).mean()),
+            # what SDP^CC constrains: one indicator per scenario, joint over no-deficit and every member's IR
+            # -> this is the frequency to compare with epsilon (the cap is an outcome here, not a target)
+            "P_requirement_violation": float(((df["budget_DKK"] < -1e-6) | (df["IR_violations"] > 0)).mean()),
+            "budget_deficit_mean_DKK": float((-df["budget_DKK"]).clip(lower=0.0).mean()),
+            "IR_shortfall_max_DKK": float(df["IR_shortfall_max_DKK"].max()),
             "IR_shortfall_total_mean_DKK": df["IR_shortfall_total_DKK"].mean(),
             "IR_violations_R_mean": df["IR_violations_R"].mean(),
             "P_any_IR_violation_R": float((df["IR_violations_R"] > 0).mean()),

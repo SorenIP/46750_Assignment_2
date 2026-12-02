@@ -290,8 +290,60 @@ def run_C(com: CommunityData, out: Path, solver: str = "auto") -> dict:
                  f"after returning the {tab.attrs['manager']['budget_DKK']:.0f} DKK congestion rent {(members['benefit_after_rebate_DKK'] > -1e-6).sum()} do", fontsize=9)
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout(); fig.savefig(out / "C_members.png", dpi=170); plt.close(fig)
+
+    # ---- figure 3: net consumption q_i,t of every member through the day (heatmap) ----
+    net = pd.DataFrame({d.consumer_id: C.members[d.consumer_id]["net"] for d in com.members}).T  # members x hours
+    net.columns.name = "hour"
+    net.to_csv(out / "C_net_hourly.csv", index_label="consumer_id")
+    plot_net_heatmap(net, C.grid, out / "C_net_heatmap.png", day=com.day)
     return {"summary": summary, "members": members, "manager": tab.attrs["manager"], "checks": C.checks,
             "solver": C.solver, "R": R, "I": I, "C": C}
+
+
+def plot_net_heatmap(net: pd.DataFrame, grid: pd.DataFrame, path: Path, day: str = "") -> None:
+    """Heatmap of the members' net consumption q_i,t = import - export (kWh/h) under the community contract.
+
+    Diverging scale centred at 0: red = the member draws from the community meter, blue = it feeds in, gray = zero.
+    The bottom row is the community total (= metered import - export); hours where the cap binds (mu_t > 0) are marked."""
+    from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+    cmap = LinearSegmentedColormap.from_list("net", ["#1f5fbf", "#8fb3e6", "#efefef", "#f0a08f", "#c0392b"])
+    lim = float(np.abs(net.values).max()) or 1.0
+    norm = TwoSlopeNorm(vcenter=0.0, vmin=-lim, vmax=lim)
+    total = net.sum(axis=0)
+    hours = np.arange(net.shape[1])
+
+    fig, (ax, axt) = plt.subplots(2, 1, figsize=(10, 6.4), sharex=True,
+                                  gridspec_kw={"height_ratios": [net.shape[0], 1.6], "hspace": 0.08})
+    im = ax.imshow(net.values, aspect="auto", cmap=cmap, norm=norm, interpolation="nearest")
+    ax.set_xticks(hours, minor=True); ax.set_yticks(np.arange(net.shape[0]) - 0.5, minor=True)
+    ax.grid(which="minor", color="white", lw=1.5); ax.tick_params(which="minor", length=0)
+    ax.set_yticks(np.arange(net.shape[0])); ax.set_yticklabels(net.index, fontsize=8)
+    ax.set_ylabel("Member")
+    ax.tick_params(axis="x", which="both", bottom=False)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    binding = grid["mu"].to_numpy() > 1e-6
+    for t in hours[binding]:                                   # cap binds: small marker above the column
+        ax.annotate("", xy=(t, -0.55), xytext=(t, -1.15), annotation_clip=False,
+                    arrowprops=dict(arrowstyle="-|>", color="#333333", lw=1))
+    ax.set_title(f"Net consumption of each member under the community contract (day {day})"
+                 + ("  ·  ▼ cap binds" if binding.any() else ""), fontsize=10, pad=14)
+
+    # community total: on the member scale it would saturate -> own symmetric scale, values printed in the cells
+    tl = float(np.abs(total.values).max()) or 1.0
+    axt.imshow(total.values[None, :], aspect="auto", cmap=cmap, norm=TwoSlopeNorm(0.0, -tl, tl),
+               interpolation="nearest")
+    for t, v in zip(hours, total.values):
+        axt.text(t, 0, f"{v:.1f}", ha="center", va="center", fontsize=6.5, color="#222222")
+    axt.set_yticks([0]); axt.set_yticklabels(["Community meter\n(own scale)"], fontsize=8)
+    axt.set_xticks(hours); axt.set_xticklabels(hours, fontsize=8)
+    axt.set_xlabel("Hour of day")
+    for spine in axt.spines.values():
+        spine.set_visible(False)
+    cb = fig.colorbar(im, ax=[ax, axt], fraction=0.025, pad=0.015)
+    cb.set_label("Member net consumption (kWh/h)\n+ import  ·  − export", fontsize=8)
+    cb.ax.tick_params(labelsize=7); cb.outline.set_visible(False)
+    fig.savefig(path, dpi=170, bbox_inches="tight"); plt.close(fig)
 
 
 def validation_C(com: CommunityData, solver: str = "auto") -> dict[str, float]:
