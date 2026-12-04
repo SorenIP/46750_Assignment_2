@@ -1,3 +1,52 @@
+# 46750 Assignment 2 – Group 12: Capacity contracts, dynamic pricing and uncertain members
+
+Code, data and results for the report. Every table and figure can be reproduced with the commands below.
+All commands run from the repository root.
+Note that this readME was generated with AI (Claude Code, Opus 5.5, Anthropic)
+
+## Repository structure
+
+| Path | Content |
+|---|---|
+| `main.py` | Entry point: Questions 1–2 and the Question 3 scenarios/baseline (flags below) |
+| `src/` | Models: data loader, member LP, community models R/I/C, DP variants (Q2), Q3 scenarios, evaluator, SDP, sweeps, figures |
+| `data/` | Input data (community, appliances, contract, weekly profiles, Q3 uncertainty hyper-parameters) |
+| `results/base/` | All outputs used in the report (CSV + figures), one sub-folder per experiment |
+| `run_dp_queue.py`, `run_q2_final.py` | Long Q2 runs (MILP queue with time limits; `.bat` files start them on Windows) |
+| `code/` | Q2 formula check and Q2 sensitivity figure |
+
+**Question 3 scenarios** (generated, all in `results/base/Q3_scenarios/`):
+
+| Set | N | Seed | Use |
+|---|---|---|---|
+| `IS_N2`, `IS_N3`, `IS_N5`, `IS_N10` | 2, 3, 5, 10 | 1 | In-sample, nested (first *n* scenarios of the same draw) |
+| `IS_N10_cv` | 10 | 2 | Second in-sample draw (stability check) |
+| `OOS_N100` | 100 | 1000 | Out-of-sample test set, the same for every model (common random numbers) |
+| `IS_N5_s0p5`, `OOS_N100_s0p5` | 5, 100 | 1, 1000 | E5: θ ∈ [0.9, 1.1], built as θ_s = 1 + s(θ − 1) from the base draws |
+| `IS_N5_s2`, `OOS_N100_s2` | 5, 100 | 1, 1000 | E5: θ ∈ [0.6, 1.4] |
+
+For each set: `<set>.json` (scenarios), `<set>_theta.csv` (θ per member) and `<set>_R_costs.csv` / `<set>_I_costs.csv`
+(each member's cost without contract / with an individual contract in each scenario, used for
+C_ref = min(C_R, C_I); `_alphaX` versions are for other penalty levels). `seeds.json` lists the seeds, and the
+large-sample check (seed 12345) compares the sample mean and variance with the distribution.
+`scenario_checks.csv` / `scenario_checks_spread.csv` hold the validation (bounds, mean, daily minimum,
+indices, probabilities, reproducibility, nesting).
+
+## Reproducing the report
+
+The MILPs in Questions 2–3 have many optimal price vectors:
+a rerun reproduces the costs, but the out-of-sample budget/IR split can differ with another Gurobi version or
+thread count. The CSV files in `results/` are the ones the report is based on.
+
+### Question 1 – Contracts R, I, C
+
+| Report | Command | Output | Time |
+|---|---|---|---|
+| Model R (no contract) | `python main.py --R` | `results/base/R/` | s |
+| Model I (individual contracts) | `python main.py --I` | `results/base/I/` | s |
+| Model C (community contract), settlement | `python main.py --C` | `results/base/C/` | s |
+| Fig. 5, sensitivity (β, cap, α) | `python main.py --sweep` | `results/base/sweep/` | ~1 min |
+
 # Question 2 - Pricing problem DP (Group 12, 46750 Assignment 2)
 
 Uses the model of `../Question 1` (data loader, `CommunityModel`). Nothing in Question 1 is changed.
