@@ -1,8 +1,7 @@
 # 46750 Assignment 2 – Group 12: Capacity contracts, dynamic pricing and uncertain members
 
-Code, data and results for the report. Every table and figure can be reproduced with the commands below.
+Code, data and results for the report.
 All commands run from the repository root.
-Note that this readME was generated with AI (Claude Code, Opus 5.5, Anthropic)
 
 ## Repository structure
 
